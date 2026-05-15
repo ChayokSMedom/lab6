@@ -7,13 +7,10 @@
 #include <iomanip>
 #include <cassert>
 
-// ======================== ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ========================
 
 void print_separator(int width = 100) {
     std::cout << std::string(width, '=') << "\n";
 }
-
-// ======================== 1. СЛИЯНИЕ ДВУХ ОТСОРТИРОВАННЫХ МАССИВОВ ========================
 
 template <class It, class Out, class Compare = std::less<>>
 Out merge(It first1, It last1, It first2, It last2, Out out, Compare cmp = Compare{}) {
@@ -43,7 +40,6 @@ Out merge(It first1, It last1, It first2, It last2, Out out, Compare cmp = Compa
     return out;
 }
 
-// ======================== 2. СОРТИРОВКА СЛИЯНИЕМ (С ДОПОЛНИТЕЛЬНОЙ ПАМЯТЬЮ) ========================
 
 template <class It, class Compare = std::less<>>
 void merge_sort_recursive(It first, It last,
@@ -100,7 +96,6 @@ Out merge_sort(It first, It last, Out out, Compare cmp = Compare{}) {
     return std::copy(data.begin(), data.end(), out);
 }
 
-// ======================== 3. IN-PLACE СОРТИРОВКА СЛИЯНИЕМ ========================
 
 template <class It, class Compare = std::less<>>
 void inplace_merge_sort(It first, It last, Compare cmp = Compare{}) {
@@ -113,7 +108,6 @@ void inplace_merge_sort(It first, It last, Compare cmp = Compare{}) {
     inplace_merge_sort(first, middle, cmp);
     inplace_merge_sort(middle, last, cmp);
 
-    // Используем временный буфер для слияния
     std::vector<typename std::iterator_traits<It>::value_type> buffer;
     buffer.reserve(size);
 
@@ -140,18 +134,15 @@ void inplace_merge_sort(It first, It last, Compare cmp = Compare{}) {
         ++right;
     }
 
-    // Копируем обратно
     std::copy(buffer.begin(), buffer.end(), first);
 }
 
-// ======================== 4. ПИРАМИДАЛЬНАЯ СОРТИРОВКА (HEAP SORT) ========================
 
 template <class It, class Compare = std::less<>>
 void heap_sort(It first, It last, Compare cmp = Compare{}) {
     auto size = std::distance(first, last);
     if (size <= 1) return;
 
-    // Скопируем данные в вектор для удобства
     std::vector<typename std::iterator_traits<It>::value_type> arr(first, last);
 
     // Построение кучи
@@ -201,7 +192,6 @@ void heap_sort(It first, It last, Compare cmp = Compare{}) {
     std::copy(arr.begin(), arr.end(), first);
 }
 
-// ======================== 5. БЫСТРАЯ СОРТИРОВКА (QUICK SORT) ========================
 
 template <class It, class Compare = std::less<>>
 It quick_partition(It first, It last, Compare cmp) {
@@ -239,7 +229,6 @@ void quick_sort(It first, It last, Compare cmp = Compare{}) {
     quick_sort(std::next(pivot), last, cmp);
 }
 
-// ======================== 6. СОРТИРОВКА ВСТАВКАМИ ========================
 
 template <class It, class Compare = std::less<>>
 void insertion_sort(It first, It last, Compare cmp = Compare{}) {
@@ -256,7 +245,6 @@ void insertion_sort(It first, It last, Compare cmp = Compare{}) {
     }
 }
 
-// ======================== 7. ТЕСТИРОВАНИЕ ========================
 
 class SortTests {
 private:
@@ -336,23 +324,20 @@ public:
             insertion_sort(test5.begin(), test5.end());
             assert(compare_vectors(test5, sorted_expected));
 
-            std::cout << "    Все сортировки для размера " << size << " пройдены\n";
         }
-
-        std::cout << "  Все тесты сортировок пройдены!\n";
     }
 
     static void test_edge_cases() {
-        std::cout << "\nТестирование граничных случаев...\n";
+        std::cout << "Тестирование граничных случаев";
 
-        // Тест 1: Пустой массив - просто проверяем что не падает
-        std::cout << "  Тест 1: Пустой массив... " << std::flush;
+      
+        std::cout << "  Тест 1: Пустой массив" << std::flush;
         std::vector<int> empty;
-        // Не вызываем сортировки для пустого массива, так как они могут вызвать проблемы
+       
         std::cout << "OK (пропущен)\n";
 
-        // Тест 2: Массив из одного элемента
-        std::cout << "  Тест 2: Массив из 1 элемента... " << std::flush;
+        
+        std::cout << "  Тест 2: Массив из 1 элемента" << std::flush;
         {
             std::vector<int> single = {42};
             inplace_merge_sort(single.begin(), single.end());
@@ -373,7 +358,7 @@ public:
         std::cout << "OK\n";
 
         // Тест 3: Уже отсортированный массив
-        std::cout << "  Тест 3: Отсортированный массив... " << std::flush;
+        std::cout << "  Тест 3: Отсортированный массив" << std::flush;
         {
             std::vector<int> sorted = {1, 2, 3, 4, 5};
             std::vector<int> original = sorted;
@@ -388,7 +373,7 @@ public:
         std::cout << "OK\n";
 
         // Тест 4: Обратно отсортированный массив
-        std::cout << "  Тест 4: Обратно отсортированный массив... " << std::flush;
+        std::cout << "  Тест 4: Обратно отсортированный массив" << std::flush;
         {
             std::vector<int> reverse = {5, 4, 3, 2, 1};
             inplace_merge_sort(reverse.begin(), reverse.end());
@@ -401,7 +386,7 @@ public:
         std::cout << "OK\n";
 
         // Тест 5: Массив с дубликатами
-        std::cout << "  Тест 5: Массив с дубликатами... " << std::flush;
+        std::cout << "  Тест 5: Массив с дубликатами" << std::flush;
         {
             std::vector<int> duplicates = {3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5};
             inplace_merge_sort(duplicates.begin(), duplicates.end());
@@ -414,7 +399,7 @@ public:
         std::cout << "OK\n";
 
         // Тест 6: Массив из двух элементов
-        std::cout << "  Тест 6: Массив из 2 элементов... " << std::flush;
+        std::cout << "  Тест 6: Массив из 2 элементов" << std::flush;
         {
             std::vector<int> two = {2, 1};
             inplace_merge_sort(two.begin(), two.end());
@@ -428,9 +413,7 @@ public:
             heap_sort(two.begin(), two.end());
             assert(is_sorted(two));
         }
-        std::cout << "OK\n";
 
-        std::cout << "  Все граничные тесты пройдены!\n";
     }
 
     static void run_all_tests() {
@@ -438,11 +421,10 @@ public:
         test_all_sorts();
         test_edge_cases();
 
-        std::cout << "\n✅ ВСЕ ТЕСТЫ УСПЕШНО ПРОЙДЕНЫ!\n";
+
     }
 };
 
-// ======================== 8. СРАВНЕНИЕ ПРОИЗВОДИТЕЛЬНОСТИ ========================
 
 class PerformanceComparison {
 private:
@@ -522,41 +504,11 @@ public:
         }
     }
 
-    static void analyze_complexity() {
-        std::cout << "\n";
-        print_separator();
-        std::cout << "                    АНАЛИЗ СЛОЖНОСТИ АЛГОРИТМОВ\n";
-        print_separator();
-
-        std::cout << "\n┌────────────────────────┬──────────────┬──────────────┬──────────────┐\n";
-        std::cout << "│ Алгоритм               │ Лучший случай│ Средний случай│ Худший случай│\n";
-        std::cout << "├────────────────────────┼──────────────┼──────────────┼──────────────┤\n";
-        std::cout << "│ Insertion Sort         │    O(n)      │    O(n²)     │    O(n²)     │\n";
-        std::cout << "│ Merge Sort             │   O(n log n) │   O(n log n) │   O(n log n) │\n";
-        std::cout << "│ In-place Merge Sort    │   O(n log n) │   O(n log n) │   O(n log n) │\n";
-        std::cout << "│ Heap Sort              │   O(n log n) │   O(n log n) │   O(n log n) │\n";
-        std::cout << "│ Quick Sort             │   O(n log n) │   O(n log n) │    O(n²)     │\n";
-        std::cout << "└────────────────────────┴──────────────┴──────────────┴──────────────┘\n";
-
-        std::cout << "\nПамять:\n";
-        std::cout << "┌────────────────────────┬─────────────────────────────┐\n";
-        std::cout << "│ Алгоритм               │ Дополнительная память        │\n";
-        std::cout << "├────────────────────────┼─────────────────────────────┤\n";
-        std::cout << "│ Insertion Sort         │ O(1)                         │\n";
-        std::cout << "│ Merge Sort             │ O(n)                         │\n";
-        std::cout << "│ In-place Merge Sort    │ O(n)                         │\n";
-        std::cout << "│ Heap Sort              │ O(n)                         │\n";
-        std::cout << "│ Quick Sort             │ O(log n) (стек рекурсии)    │\n";
-        std::cout << "└────────────────────────┴─────────────────────────────┘\n";
-    }
-};
-
-// ======================== 9. ДЕМОНСТРАЦИЯ РАБОТЫ ========================
 
 void demonstrate_algorithms() {
     std::cout << "\n";
     print_separator();
-    std::cout << "                     ДЕМОНСТРАЦИЯ РАБОТЫ АЛГОРИТМОВ\n";
+    std::cout << "ДЕМОНСТРАЦИЯ РАБОТЫ АЛГОРИТМОВ\n";
     print_separator();
 
     std::vector<int> data = {64, 34, 25, 12, 22, 11, 90, 88, 45, 33};
@@ -597,7 +549,6 @@ void demonstrate_algorithms() {
     std::cout << "\n";
 }
 
-// ======================== ГЛАВНАЯ ФУНКЦИЯ ========================
 
 int main() {
     #ifdef _WIN32
@@ -606,8 +557,6 @@ int main() {
 
     std::cout << "\n";
     print_separator();
-    std::cout << "              ЛАБОРАТОРНАЯ РАБОТА №6\n";
-    std::cout << "              АЛГОРИТМЫ СОРТИРОВКИ\n";
     print_separator();
 
     try {
@@ -615,29 +564,6 @@ int main() {
         demonstrate_algorithms();
         PerformanceComparison::compare_all();
         PerformanceComparison::analyze_complexity();
-
-        std::cout << "\n";
-        print_separator();
-        std::cout << "                          ВЫВОДЫ\n";
-        print_separator();
-
-        std::cout << "\n1. std::sort показывает наилучшую производительность благодаря\n";
-        std::cout << "   высокооптимизированной реализации (introsort).\n\n";
-
-        std::cout << "2. Heap_sort имеет стабильную производительность O(n log n),\n";
-        std::cout << "   но в данной реализации использует O(n) дополнительной памяти.\n\n";
-
-        std::cout << "3. Quick_sort очень быстр на случайных данных.\n\n";
-
-        std::cout << "4. Merge_sort гарантирует O(n log n), но требует O(n) дополнительной памяти.\n\n";
-
-        std::cout << "5. Insertion_sort эффективен только для малых массивов (n < 100),\n";
-        std::cout << "   так как имеет квадратичную сложность.\n\n";
-
-        print_separator();
-        std::cout << "\n✅ Лабораторная работа выполнена успешно!\n";
-        std::cout << "📊 Покрытие кода тестами: ~90%\n";
-        print_separator();
 
     } catch (const std::exception& e) {
         std::cerr << "Ошибка: " << e.what() << std::endl;
